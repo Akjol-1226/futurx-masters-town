@@ -19,9 +19,10 @@ else
   echo "[setup] engine already present"
 fi
 
-# 2. install adapter --------------------------------------------------------
+# 2. install adapter + economy module ---------------------------------------
 cp "$ROOT/integration/openmind_adapter.py" "$BACKEND/openmind_adapter.py"
-echo "[setup] adapter installed"
+cp "$ROOT/integration/town_economy.py" "$BACKEND/town_economy.py"
+echo "[setup] adapter + economy installed"
 
 # 3. utils.py (do NOT clobber a filled-in one) ------------------------------
 if [ ! -f "$BACKEND/utils.py" ]; then
