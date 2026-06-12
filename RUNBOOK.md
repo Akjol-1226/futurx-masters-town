@@ -1,67 +1,61 @@
 # RUNBOOK — 把大师小镇跑起来
 
-> 详细版字段说明见 `docs/plans/2026-06-10-aitown-06-mvp0-runbook.md`。本文件是**实际操作步骤**。
+四层全部实测可用（2026-06-10）：① 大师对话路由 ② 引擎LLM经ai-gateway ③ 前端Django ④ 后端带3大师boot。
 
-## 0. 一键接入
+## A. 只想看"大师思维碰撞"（最快，零额外环境）
 
 ```bash
-bash integration/setup.sh
+python3 integration/demo_two_masters.py
 ```
-做了：clone 引擎（若缺）→ 装 adapter → 建 `utils.py` → 打 converse 补丁 → fork `base_the_ville_masters` 并覆盖 3 大师身份。
+两个真大师在咖啡馆场景逐句对话、第三个大师当观察者出碰撞报告卡。已跑通（包老师 × 王小塞）。
+> 需要大师服务 60.204.150.137:8081 在线。曾遇到它临时下线返回空回复——重试或确认服务即可。
 
-## 1. Python 环境（有坑，按版本来）
+## B. 完整 2D 可视小镇（大师自己走动/过日子/自发相遇）
 
+### 本机现状（已就绪，无需重装）
+- conda env `aitown`（python 3.9）已建，依赖已装
+- `utils.py` 已填：ai-gateway（引擎机械层）+ 3 大师 host（对话层）
+- sim `base_the_ville_masters` 已 fork（Isabella=包老师 / Klaus=子电 / Maria=王小塞，身份已改写）
+
+### 启动（两个终端 + 浏览器）
 ```bash
-cd generative_agents
-python3.9 -m venv .venv && source .venv/bin/activate   # 必须 3.9.x
-pip install -r requirements.txt
-pip install "openai==0.28.1"                            # 必须降版，新版接口不兼容
-```
+conda activate aitown
 
-## 2. 填配置 `generative_agents/reverie/backend_server/utils.py`
-
-| 字段 | 填什么 | 缺了会怎样 |
-|------|--------|-----------|
-| `openai_api_key` | OpenAI key | **引擎根本起不来**（寻路/embedding 全靠它） |
-| `openmind_api_key` | 大师 API key（端口 8081） | 大师不出话，降级回 GPT |
-| `persona_host_map` | 3 个真实 host_id（经济学教授/历史学家/诗人） | 同上 |
-| `openmind_enabled` | 改成 `True` | False 时整镇纯 GPT 跑（adapter 休眠） |
-
-## 2.5 开跑前体检
-
-```bash
-python3 integration/preflight.py
-```
-检查 python/openai 版本、key 是否填、persona 是否就位、大师 API 是否可达。**全绿或只剩 ⚠️ 才启动。**
-
-## 3. 启动（两个终端）
-
-```bash
-# 终端 A：前端
+# 终端1：前端（8000 可能被占，用 8001）
 cd generative_agents/environment/frontend_server
-python manage.py runserver
+python manage.py runserver 8001
 
-# 终端 B：后端 reverie
+# 终端2：后端
 cd generative_agents/reverie/backend_server
 python reverie.py
-#   提示 fork 哪个 sim   -> 输入: base_the_ville_masters
-#   给新 sim 起名        -> 例如: masters-test-1
-#   命令行输入           -> run 100      （跑 100 步）
+#   Enter the name of the forked simulation:  base_the_ville_masters
+#   Enter the name of the new simulation:     masters-run-1
 ```
-浏览器看：`http://localhost:8000/simulator_home`
-
-## 4. 确认大师真的在说话
-
-reverie 终端里看日志：
+**浏览器打开** `http://localhost:8001/simulator_home` —— 看到小镇和三个 agent 后，回到后端终端输入：
 ```
-[OpenMindAdapter] Isabella Rodriguez (host=...) -> '...' end=False
+run 300
 ```
-看到这行 = 这句台词来自大师本人的知识库，不是 GPT 代笔。没看到就是降级了（检查 key/host_id/openmind_enabled）。
+浏览器会动起来，大师们按各自日程活动、相遇。
 
-## ⚠️ 当前唯一的硬阻塞
+### 怎么确认大师在"用脑子"
+后端终端里看：
+- `[OpenMindAdapter] Isabella Rodriguez (host=019cdd6d...) -> '...'` = 这句话来自包老师本人知识库
+- `[CollisionReport] Isabella × Klaus | 议题:... | 碰撞:...` = 两个大师相遇并碰撞，已生成卡片（落盘 `storage/collision_reports.jsonl`）
 
-代码、补丁、persona、配置框架全部就绪并通过逻辑自测。**真正跑起来还差你提供：**
-1. **OpenAI API key**（引擎机械层必需，否则连地图都加载不了）
-2. **大师 API key + 3 个 host_id**（经济学教授 / 历史学家 / 诗人，端口 8081）
+## C. 换台机器从零复现
 
-这两样我手上没有，无法替你 live 跑（也不会用 mock 假数据糊弄）。你给齐，按上面 3 步就能看到三个大师在镇里相遇、对话、碰撞。
+```bash
+bash integration/setup.sh                       # clone引擎+装adapter/economy/collision/gpt_structure+打补丁+装persona
+conda create -y -n aitown python=3.9
+conda run -n aitown pip install "openai==0.28.1" "numpy==1.25.2" selenium \
+    "Django==2.2" "django-cors-headers==2.5.3" "dj-database-url==0.5.0" "django-storages==1.9.1"
+cp integration/utils.template.py generative_agents/reverie/backend_server/utils.py
+# 填 utils.py：openai_api_key(或网关key+取消注释gateway行)、openmind_api_key、persona_host_map
+conda run -n aitown python integration/preflight.py    # 体检
+# 然后按 B 启动
+```
+
+## 已验证的关键事实
+- 大师 API：`POST 8081/v1/chat/{host}/stream`，header `Bearer key`，body `{user_id,conversation_id,text}`，SSE `data:{"type":"answer","data":{"chunk":...}}`
+- ai-gateway：`openai/gpt-3.5-turbo`（对话，实际路由到 claude）、`text-embedding-3-small`（embedding，dim 1536 == ada-002）；davinci/Completion 不可用，已自动改走 chat
+- python 必须 3.9 + openai 0.28.1（新版接口不兼容）

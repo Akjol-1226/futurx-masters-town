@@ -23,7 +23,9 @@ fi
 cp "$ROOT/integration/openmind_adapter.py" "$BACKEND/openmind_adapter.py"
 cp "$ROOT/integration/town_economy.py" "$BACKEND/town_economy.py"
 cp "$ROOT/integration/town_collision.py" "$BACKEND/town_collision.py"
-echo "[setup] adapter + economy + collision installed"
+# gateway-patched gpt_structure (api_base + configurable models + chat-routed legacy)
+cp "$ROOT/integration/gpt_structure.py" "$BACKEND/persona/prompt_template/gpt_structure.py"
+echo "[setup] adapter + economy + collision + gpt_structure installed"
 
 # 3. utils.py (do NOT clobber a filled-in one) ------------------------------
 if [ ! -f "$BACKEND/utils.py" ]; then

@@ -8,7 +8,16 @@
 # Used for the MECHANICAL calls: pathfinding/action grounding, emoji,
 # event-triple, embeddings, hourly scheduling. Required for the town to run at
 # all (even when masters handle conversation).
-openai_api_key = "<PUT-YOUR-OPENAI-KEY>"
+# Option A: real OpenAI key (leave base_url/model lines commented).
+# Option B (verified working): FuturX ai-gateway — fill the gateway key, uncomment
+#   the base_url + model lines. Gateway uses openai/ prefix and only
+#   text-embedding-3-* (3-small is dim-1536 like ada-002); gpt_structure routes
+#   the dead davinci/Completion calls through chat automatically.
+openai_api_key = "<PUT-YOUR-OPENAI-OR-GATEWAY-KEY>"
+openai_base_url = "https://ai-gateway.futurx.cc/v1"   # gateway option
+om_chat_model = "openai/gpt-3.5-turbo"                # gateway option
+om_gpt4_model = "openai/gpt-4o"                        # gateway option
+om_embedding_model = "text-embedding-3-small"         # gateway option (dim 1536)
 key_owner = "akjol"
 
 maze_assets_loc = "../../environment/frontend_server/static_dirs/assets"
