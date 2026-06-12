@@ -47,12 +47,15 @@
 
 ## 当前进度
 
-- ✅ 第 1 轮：4 角度方案派发 + 综合 + 关键矛盾裁决（决策路由）+ MVP 分阶段设计
-- ⏳ 第 2 轮（待补）：MVP-0 可执行 spec —— 函数级**决策路由表**、`OpenMindAdapter` 实现、3 大师 persona 配置、本地 runbook。上轮因子 agent API 403 中断，未完成。
+**设计阶段** ✅ 四角度方案 + 综合 + 决策路由裁决 + MVP 分阶段（见 `docs/plans/`）。
 
-## 下一步要的东西
+**MVP-0 代码阶段** ✅ 已构建并通过逻辑自测（见 `integration/`、`RUNBOOK.md`）：
+- ✅ clone 引擎本体（`generative_agents/`，gitignore，由 `setup.sh` 复现）
+- ✅ `openmind_adapter.py` —— 对话台词路由到大师 API（dry-run 全绿）
+- ✅ `converse.py` 补丁 —— `generate_one_utterance` 逐句轮流、各调各大师（py_compile 通过、补丁器幂等）
+- ✅ 3 大师 persona —— fork `base_the_ville_masters`，认识论互相冲突，复用原位置/日程零结构风险
+- ✅ 配置模板 + `setup.sh` + RUNBOOK
 
-落地 MVP-0 需要：
-- clone Stanford 仓库到本仓库下，跑通 base 模拟 + 前端
-- 大师 chat API 接入信息（测试地址 `60.204.150.137:8081`，API Key 鉴权）
-- 3 个大师的 host_id（经济学教授 / 历史学家 / 诗人）
+**唯一硬阻塞**：live 跑需要你提供 ① OpenAI key（引擎机械层必需）② 大师 API key + 3 个 host_id。给齐即可按 RUNBOOK 跑起来。（不用 mock 假跑。）
+
+**下一阶段** ⏳ MVP-1 经济系统（Token/Energy/Knowledge Asset 注入决策）、MVP-2 玩家干预+碰撞报告卡。
