@@ -22,7 +22,8 @@ fi
 # 2. install adapter + economy module ---------------------------------------
 cp "$ROOT/integration/openmind_adapter.py" "$BACKEND/openmind_adapter.py"
 cp "$ROOT/integration/town_economy.py" "$BACKEND/town_economy.py"
-echo "[setup] adapter + economy installed"
+cp "$ROOT/integration/town_collision.py" "$BACKEND/town_collision.py"
+echo "[setup] adapter + economy + collision installed"
 
 # 3. utils.py (do NOT clobber a filled-in one) ------------------------------
 if [ ! -f "$BACKEND/utils.py" ]; then
