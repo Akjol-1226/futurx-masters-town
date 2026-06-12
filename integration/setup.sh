@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# ============================================================================
+# setup.sh — reconstruct a runnable engine from scratch and wire in OpenMind.
+# Idempotent: safe to re-run. Does NOT install Python deps (see RUNBOOK).
+# ============================================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ENGINE="$ROOT/generative_agents"
+BACKEND="$ENGINE/reverie/backend_server"
+STORAGE="$ENGINE/environment/frontend_server/storage"
+
+# 1. clone engine if missing (vendored, .git removed) -----------------------
+if [ ! -d "$ENGINE" ]; then
+  echo "[setup] cloning generative_agents ..."
+  git clone --depth 1 https://github.com/joonspk-research/generative_agents.git "$ENGINE"
+  rm -rf "$ENGINE/.git"
+else
+  echo "[setup] engine already present"
+fi
+
+# 2. install adapter --------------------------------------------------------
+cp "$ROOT/integration/openmind_adapter.py" "$BACKEND/openmind_adapter.py"
+echo "[setup] adapter installed"
+
+# 3. utils.py (do NOT clobber a filled-in one) ------------------------------
+if [ ! -f "$BACKEND/utils.py" ]; then
+  cp "$ROOT/integration/utils.template.py" "$BACKEND/utils.py"
+  echo "[setup] utils.py created from template -> FILL IN YOUR KEYS"
+else
+  echo "[setup] utils.py exists, left untouched"
+fi
+
+# 4. patch converse.py (idempotent) -----------------------------------------
+python3 "$ROOT/integration/converse_patch.py"
+
+# 5. install master personas (fork base sim, overlay our scratch.json) ------
+PSRC="$ROOT/integration/personas/base_the_ville_masters"
+BASE="$STORAGE/base_the_ville_isabella_maria_klaus"
+FORK="$STORAGE/base_the_ville_masters"
+if [ -d "$PSRC" ]; then
+  if [ ! -d "$FORK" ]; then
+    cp -R "$BASE" "$FORK"
+    echo "[setup] forked base sim -> base_the_ville_masters"
+  fi
+  # overlay each authored scratch.json
+  while IFS= read -r -d '' s; do
+    rel="${s#"$PSRC"/}"
+    dest="$FORK/$rel"
+    mkdir -p "$(dirname "$dest")"
+    cp "$s" "$dest"
+    echo "[setup] overlaid $rel"
+  done < <(find "$PSRC" -name 'scratch.json' -print0)
+else
+  echo "[setup] integration/personas/base_the_ville_masters not found — skip persona install"
+fi
+
+echo "[setup] done."
+echo "         next: 1) fill $BACKEND/utils.py keys + host ids"
+echo "               2) follow RUNBOOK.md to launch frontend + reverie"

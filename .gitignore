@@ -20,3 +20,6 @@ env/
 .DS_Store
 .idea/
 .vscode/
+
+# Stanford 引擎本体（21万文件，由 integration/setup.sh 重新clone并打补丁复现）
+generative_agents/
