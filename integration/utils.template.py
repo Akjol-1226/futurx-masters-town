@@ -31,16 +31,17 @@ debug = True
 # While False the town runs purely on GPT and the adapter stays dormant.
 openmind_enabled = False
 
-# External OpenMind API. Test address from project notes: 60.204.150.137:8081
-# (port 8081 = API-Key auth). Confirm the chat path against your deployment.
+# External OpenMind API — VERIFIED LIVE 2026-06-10:
+#   POST {base}/v1/chat/{host}/stream
+#   headers: Authorization: Bearer {key}
+#   body:    {"user_id","conversation_id","text"}   (user_id is REQUIRED)
+#   resp:    SSE  data:{"type":"answer","data":{"chunk":"..."}}
+#   port 8081 = API-Key auth (8082 = JWT, rejects API key)
 openmind_base_url = "http://60.204.150.137:8081"
 openmind_api_key = "<PUT-YOUR-OPENMIND-API-KEY>"
-openmind_timeout = 30
-
-# {host} is replaced with the persona's host id.
-#   external API (8081): usually "/v1/chat/{host}/stream"  (SSE — adapter concatenates)
-#   admin /complete     : "/v1/chat/{host}/complete"       (single JSON)
-openmind_chat_path = "/v1/chat/{host}/complete"
+openmind_timeout = 60
+openmind_chat_path = "/v1/chat/{host}/stream"
+openmind_user_id = "aitown"
 
 # persona name (MUST equal the persona's storage dir name) -> OpenMind host id.
 # MVP-0 reuses the base personas' dir names (see integration/personas/README.md);

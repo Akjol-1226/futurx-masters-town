@@ -9,32 +9,30 @@ Mechanical calls (pathfinding, action grounding, emoji/event-triple, embeddings,
 hourly scheduling) stay on OpenAI via gpt_structure.py. See the routing table in
 docs/plans/2026-06-10-aitown-05-mvp0-engine-spec.md.
 
-MVP-0 scope: only conversation utterances are routed here. The turn-by-turn
-loop already exists in converse.agent_chat_v2 — we just make each utterance come
-from the *speaking* persona's master.
+API contract (verified live 2026-06-10 against 60.204.150.137:8081):
+  POST {base}/v1/chat/{host}/stream
+  headers: Authorization: Bearer {key}, Content-Type: application/json
+  body:    {"user_id": "...", "conversation_id": "...", "text": "..."}
+  resp:    SSE, lines  data:{"type":"answer","timestamp":..,"data":{"chunk":"..."}}
+  (port 8082 is JWT-only and rejects the API key with code 20003)
 
 Design notes
 ------------
-* Non-streaming: the engine tick is a synchronous blocking loop, so we use a
-  plain blocking HTTP call (no SSE / asyncio) for MVP-0.
-* Graceful degradation: any failure (no config, network error, bad response)
-  returns None so the caller falls back to the original GPT path. The town keeps
-  running even with zero masters configured.
+* Non-streaming consumption: the engine tick is a synchronous blocking loop, so
+  we read the whole SSE body then concatenate chunks (no asyncio).
+* stdlib only (urllib) — no third-party dep needed.
+* Graceful degradation: any failure returns None so the caller falls back to the
+  original GPT path. The town keeps running even with zero masters configured.
 * Dual-cognition gap: the master has no idea what it has been doing in town, so
-  we inject Scratch state (time / location / current action / who it sees) into
-  every prompt.
+  we inject Scratch state (time / location / current action / who it sees).
 """
 
 import json
 import re
-
-try:
-    import requests
-except Exception:  # pragma: no cover - requests is in requirements.txt
-    requests = None
+import urllib.request
+import urllib.error
 
 # Config comes from utils.py (created from integration/utils.template.py).
-# Everything is optional; missing config simply disables master routing.
 try:
     from utils import (
         openmind_base_url,
@@ -51,19 +49,19 @@ except Exception:
 try:
     from utils import openmind_timeout
 except Exception:
-    openmind_timeout = 30
+    openmind_timeout = 60
 
 try:
     from utils import openmind_chat_path
 except Exception:
-    # {host} is replaced with the persona's host id. Confirm against your
-    # deployment: external API (8081) typically exposes /stream; the admin
-    # /complete route returns a single JSON. We consume either.
-    openmind_chat_path = "/v1/chat/{host}/complete"
+    openmind_chat_path = "/v1/chat/{host}/stream"
 
-# Maximum characters of master reply we keep as a single utterance.
+try:
+    from utils import openmind_user_id
+except Exception:
+    openmind_user_id = "aitown"
+
 _MAX_UTT_CHARS = 600
-# Words that strongly suggest the speaker is wrapping up the conversation.
 _FAREWELL = ["bye", "goodbye", "see you", "talk later", "take care",
              "再见", "回头聊", "下次聊", "先走了", "失陪", "保重", "拜拜"]
 
@@ -113,24 +111,21 @@ def _conversation_id(a_name, b_name, curr_time):
 
 
 def _extract_text(data):
-    """OpenMind chat response shape varies across deployments; try common shapes.
-    Returns a string or ''."""
+    """OpenMind chat response shape varies; try common shapes incl. the SSE
+    chunk shape {"type":"answer","data":{"chunk":"..."}}. Returns str or ''."""
     if isinstance(data, str):
         return data
     if not isinstance(data, dict):
         return ""
-    # direct keys
-    for k in ("answer", "content", "text", "message", "reply", "output"):
+    for k in ("chunk", "answer", "content", "text", "message", "reply", "output"):
         v = data.get(k)
         if isinstance(v, str) and v.strip():
             return v
-    # nested data envelope
     inner = data.get("data")
     if isinstance(inner, dict):
         got = _extract_text(inner)
         if got:
             return got
-    # OpenAI-style choices
     choices = data.get("choices")
     if isinstance(choices, list) and choices:
         msg = choices[0].get("message") if isinstance(choices[0], dict) else None
@@ -142,8 +137,7 @@ def _extract_text(data):
 
 
 def _clean_utterance(text, target_name):
-    text = text.strip()
-    # masters sometimes return JSON {"utterance": "...", "end": ...}
+    text = (text or "").strip()
     if text.startswith("{"):
         try:
             obj = json.loads(text[: text.rfind("}") + 1])
@@ -154,36 +148,11 @@ def _clean_utterance(text, target_name):
                         break
         except Exception:
             pass
-    # strip a leading "Name:" prefix and wrapping quotes
     text = re.sub(r"^\s*[\w一-鿿 .]{1,30}[:：]\s*", "", text, count=1)
     text = text.strip().strip('"').strip("“”").strip()
     if len(text) > _MAX_UTT_CHARS:
         text = text[:_MAX_UTT_CHARS].rstrip() + "…"
     return text
-
-
-def _call_master(host_id, prompt, conversation_id):
-    if requests is None:
-        raise RuntimeError("requests not available")
-    url = openmind_base_url.rstrip("/") + openmind_chat_path.format(host=host_id)
-    headers = {
-        "Authorization": f"Bearer {openmind_api_key}",
-        "Content-Type": "application/json",
-    }
-    payload = {"text": prompt, "conversation_id": conversation_id, "stream": False}
-    resp = requests.post(url, headers=headers, json=payload, timeout=openmind_timeout)
-    resp.raise_for_status()
-    # try JSON first; if the endpoint streams SSE, concatenate data: lines
-    ctype = resp.headers.get("content-type", "")
-    if "application/json" in ctype:
-        return _extract_text(resp.json())
-    if "text/event-stream" in ctype or resp.text.lstrip().startswith("data:"):
-        return _concat_sse(resp.text)
-    # last resort: try json, else raw text
-    try:
-        return _extract_text(resp.json())
-    except Exception:
-        return resp.text
 
 
 def _concat_sse(raw):
@@ -197,14 +166,35 @@ def _concat_sse(raw):
             continue
         try:
             obj = json.loads(chunk)
-            piece = _extract_text(obj)
-            if piece:
-                out.append(piece)
-                continue
         except Exception:
-            pass
-        out.append(chunk)
+            out.append(chunk)
+            continue
+        piece = _extract_text(obj)
+        if piece:
+            out.append(piece)
     return "".join(out)
+
+
+def _call_master(host_id, prompt, conversation_id):
+    url = openmind_base_url.rstrip("/") + openmind_chat_path.format(host=host_id)
+    payload = {
+        "text": prompt,
+        "conversation_id": conversation_id,
+        "user_id": openmind_user_id,
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method="POST")
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", "Bearer " + openmind_api_key)
+    with urllib.request.urlopen(req, timeout=openmind_timeout) as r:
+        body = r.read().decode("utf-8", "replace")
+        ctype = r.headers.get("content-type", "")
+    if "text/event-stream" in ctype or body.lstrip().startswith("data:"):
+        return _concat_sse(body)
+    try:
+        return _extract_text(json.loads(body))
+    except Exception:
+        return body
 
 
 def generate_utterance(speaker, target, location, retrieved_str, convo_str, curr_context):
