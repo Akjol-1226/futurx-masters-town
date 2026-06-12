@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 密钥 / 配置（Stanford utils.py 里有 OpenAI key，大师 API key 等）
+**/utils.py
+.env
+*.local
+
+# Stanford 模拟运行产物（体积大，不入库）
+**/storage/
+**/compressed_storage/
+**/temp_storage/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
