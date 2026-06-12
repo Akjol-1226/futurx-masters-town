@@ -27,6 +27,13 @@ pip install "openai==0.28.1"                            # 必须降版，新版�
 | `persona_host_map` | 3 个真实 host_id（经济学教授/历史学家/诗人） | 同上 |
 | `openmind_enabled` | 改成 `True` | False 时整镇纯 GPT 跑（adapter 休眠） |
 
+## 2.5 开跑前体检
+
+```bash
+python3 integration/preflight.py
+```
+检查 python/openai 版本、key 是否填、persona 是否就位、大师 API 是否可达。**全绿或只剩 ⚠️ 才启动。**
+
 ## 3. 启动（两个终端）
 
 ```bash
