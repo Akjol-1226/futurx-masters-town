@@ -15,9 +15,11 @@
 #   the dead davinci/Completion calls through chat automatically.
 openai_api_key = "<PUT-YOUR-OPENAI-OR-GATEWAY-KEY>"
 openai_base_url = "https://ai-gateway.futurx.cc/v1"   # gateway option
-om_chat_model = "openai/gpt-3.5-turbo"                # gateway option
-om_gpt4_model = "openai/gpt-4o"                        # gateway option
-om_embedding_model = "text-embedding-3-small"         # gateway option (dim 1536)
+# gateway option — use BARE names (real OpenAI). The "openai/" prefix falls back
+# to claude (aws-claude-sonnet-4.5), whose format breaks the engine's parsers.
+om_chat_model = "gpt-4o-mini"                          # gateway option (real OpenAI)
+om_gpt4_model = "gpt-4o"                               # gateway option (real OpenAI)
+om_embedding_model = "text-embedding-3-small"          # gateway option (dim 1536)
 key_owner = "akjol"
 
 maze_assets_loc = "../../environment/frontend_server/static_dirs/assets"

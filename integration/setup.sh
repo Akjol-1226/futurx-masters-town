@@ -25,7 +25,9 @@ cp "$ROOT/integration/town_economy.py" "$BACKEND/town_economy.py"
 cp "$ROOT/integration/town_collision.py" "$BACKEND/town_collision.py"
 # gateway-patched gpt_structure (api_base + configurable models + chat-routed legacy)
 cp "$ROOT/integration/gpt_structure.py" "$BACKEND/persona/prompt_template/gpt_structure.py"
-echo "[setup] adapter + economy + collision + gpt_structure installed"
+# defensive spatial_memory (strips stray braces/quotes from LLM address parts)
+cp "$ROOT/integration/spatial_memory.py" "$BACKEND/persona/memory_structures/spatial_memory.py"
+echo "[setup] adapter + economy + collision + gpt_structure + spatial_memory installed"
 
 # 3. utils.py (do NOT clobber a filled-in one) ------------------------------
 if [ ! -f "$BACKEND/utils.py" ]; then
