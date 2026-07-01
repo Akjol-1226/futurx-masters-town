@@ -15,11 +15,16 @@
 #   the dead davinci/Completion calls through chat automatically.
 openai_api_key = "<PUT-YOUR-OPENAI-OR-GATEWAY-KEY>"
 openai_base_url = "https://ai-gateway.futurx.cc/v1"   # gateway option
-# gateway option — use BARE names (real OpenAI). The "openai/" prefix falls back
-# to claude (aws-claude-sonnet-4.5), whose format breaks the engine's parsers.
-om_chat_model = "gpt-4o-mini"                          # gateway option (real OpenAI)
+# Model names: bare = real OpenAI. A provider-qualified name like
+# tokenhub/openai/deepseek-* routes to that real model via the litellm gateway.
+# deepseek-v4-flash is a REASONING model — thinking is disabled via
+# om_chat_extra_body below (else small-max_tokens mechanical calls return empty).
+om_chat_model = "tokenhub/openai/deepseek-v4-flash-202605"  # reasoning; thinking off
 om_gpt4_model = "gpt-4o"                               # gateway option (real OpenAI)
 om_embedding_model = "text-embedding-3-small"          # gateway option (dim 1536)
+# Per-layer extra kwargs passed through the gateway via extra_body. CHAT layer
+# (deepseek-flash) disables thinking; GPT4 layer (gpt-4o, plain OpenAI) needs none.
+om_chat_extra_body = {"extra_body": {"thinking": {"type": "disabled"}}}
 key_owner = "akjol"
 
 maze_assets_loc = "../../environment/frontend_server/static_dirs/assets"
@@ -58,7 +63,7 @@ openmind_user_id = "aitown"
 # MVP-0 reuses the base personas' dir names (see integration/personas/README.md);
 # replace host ids with the real ones for 经济学教授 / 历史学家 / 诗人.
 persona_host_map = {
-    "Isabella Rodriguez": "<HOST-ID-econ-professor>",
-    "Klaus Mueller":      "<HOST-ID-historian>",
-    "Maria Lopez":        "<HOST-ID-poet>",
+    "包季鸣": "<HOST-ID-1>",   # persona 目录名/scratch.name 必须与此 key 完全一致
+    "周卫江": "<HOST-ID-2>",
+    "王小塞": "<HOST-ID-3>",
 }

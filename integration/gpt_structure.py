@@ -32,6 +32,17 @@ try:
   _EMB_MODEL = om_embedding_model
 except NameError:
   _EMB_MODEL = "text-embedding-ada-002"
+# Per-layer extra kwargs (e.g. reasoning models need thinking disabled, passed
+# through the litellm gateway via extra_body). Empty when the model is plain
+# OpenAI and would reject these params.
+try:
+  _CHAT_EXTRA = om_chat_extra_body
+except NameError:
+  _CHAT_EXTRA = {}
+try:
+  _GPT4_EXTRA = om_gpt4_extra_body
+except NameError:
+  _GPT4_EXTRA = {}
 # ----------------------------------------------------------------------------
 
 def temp_sleep(seconds=0.1):
@@ -42,7 +53,8 @@ def ChatGPT_single_request(prompt):
 
   completion = openai.ChatCompletion.create(
     model=_CHAT_MODEL,
-    messages=[{"role": "user", "content": prompt}]
+    messages=[{"role": "user", "content": prompt}],
+    **_CHAT_EXTRA
   )
   return completion["choices"][0]["message"]["content"]
 
@@ -68,7 +80,8 @@ def GPT4_request(prompt):
   try: 
     completion = openai.ChatCompletion.create(
     model=_GPT4_MODEL,
-    messages=[{"role": "user", "content": prompt}]
+    messages=[{"role": "user", "content": prompt}],
+    **_GPT4_EXTRA
     )
     return completion["choices"][0]["message"]["content"]
   
@@ -93,7 +106,8 @@ def ChatGPT_request(prompt):
   try: 
     completion = openai.ChatCompletion.create(
     model=_CHAT_MODEL,
-    messages=[{"role": "user", "content": prompt}]
+    messages=[{"role": "user", "content": prompt}],
+    **_CHAT_EXTRA
     )
     return completion["choices"][0]["message"]["content"]
   
@@ -239,7 +253,8 @@ def GPT_request(prompt, gpt_parameter):
                 top_p=gpt_parameter.get("top_p", 1),
                 frequency_penalty=gpt_parameter.get("frequency_penalty", 0),
                 presence_penalty=gpt_parameter.get("presence_penalty", 0),
-                stop=gpt_parameter.get("stop", None),)
+                stop=gpt_parameter.get("stop", None),
+                **_CHAT_EXTRA)
     return response["choices"][0]["message"]["content"]
   except Exception as e:
     print ("TOKEN LIMIT EXCEEDED", e)

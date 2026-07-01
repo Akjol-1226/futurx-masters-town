@@ -47,15 +47,15 @@
 
 ## 当前进度
 
+> 详细进度与最近变更见 [`docs/plans/2026-07-01-aitown-07-progress.md`](docs/plans/2026-07-01-aitown-07-progress.md)。
+
 **设计阶段** ✅ 四角度方案 + 综合 + 决策路由裁决 + MVP 分阶段（见 `docs/plans/`）。
 
-**MVP-0 代码阶段** ✅ 已构建并通过逻辑自测（见 `integration/`、`RUNBOOK.md`）：
-- ✅ clone 引擎本体（`generative_agents/`，gitignore，由 `setup.sh` 复现）
-- ✅ `openmind_adapter.py` —— 对话台词路由到大师 API（dry-run 全绿）
-- ✅ `converse.py` 补丁 —— `generate_one_utterance` 逐句轮流、各调各大师（py_compile 通过、补丁器幂等）
-- ✅ 3 大师 persona —— fork `base_the_ville_masters`，认识论互相冲突，复用原位置/日程零结构风险
-- ✅ 配置模板 + `setup.sh` + RUNBOOK
+**MVP-0 阶段** ✅ 已构建、逻辑自测通过、并经 ai-gateway **全链路实测跑通**：
+- ✅ `openmind_adapter.py` —— 对话台词路由到大师 API
+- ✅ `converse.py` 补丁 —— `generate_one_utterance` 逐句轮流、各调各大师
+- ✅ 3 大师 persona，已改**中文本名**（包季鸣 / 周卫江 / 王小塞），fork `base_the_ville_masters`
+- ✅ 引擎机械层经 ai-gateway 跑通；机械层模型 = `deepseek-v4-flash`（`extra_body` 关思维链）
+- ✅ 已探针验证：大师能**具身决策**、prompt 端**可控输出格式**、两位大师同一情境决策明显不同
 
-**唯一硬阻塞**：live 跑需要你提供 ① OpenAI key（引擎机械层必需）② 大师 API key + 3 个 host_id。给齐即可按 RUNBOOK 跑起来。（不用 mock 假跑。）
-
-**下一阶段** ⏳ MVP-1 经济系统（Token/Energy/Knowledge Asset 注入决策）、MVP-2 玩家干预+碰撞报告卡。
+**下一阶段** ⏳ 把决策认知交给大师（**大师整体决策 + 引擎容错落地**，见进度文档）；之后 MVP-1 经济、MVP-2 玩家干预。

@@ -90,7 +90,7 @@ for mod in ("openmind_adapter", "town_economy"):
 
 print("== 5. Master personas ==")
 sim = os.path.join(STORAGE, "base_the_ville_masters", "personas")
-expected = ["Isabella Rodriguez", "Klaus Mueller", "Maria Lopez"]
+expected = ["包季鸣", "周卫江", "王小塞"]
 if not os.path.isdir(sim):
     fail("base_the_ville_masters not installed — run integration/setup.sh")
 else:
