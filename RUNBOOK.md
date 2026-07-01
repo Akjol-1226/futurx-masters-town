@@ -14,8 +14,8 @@ python3 integration/demo_two_masters.py
 
 ### 本机现状（已就绪，无需重装）
 - conda env `aitown`（python 3.9）已建，依赖已装
-- `utils.py` 已填：ai-gateway（引擎机械层）+ 3 大师 host（对话层）
-- sim `base_the_ville_masters` 已 fork（Isabella=包老师 / Klaus=子电 / Maria=王小塞，身份已改写）
+- `backend_server/.env` 已填：网关（引擎机械层，chat=deepseek-v4-flash 关思维链）+ 3 大师 host（对话层）
+- sim `base_the_ville_masters` 已 fork，persona 已改中文本名：包季鸣 / 周卫江 / 王小塞
 
 ### 启动（两个终端 + 浏览器）
 ```bash
@@ -39,23 +39,23 @@ run 300
 
 ### 怎么确认大师在"用脑子"
 后端终端里看：
-- `[OpenMindAdapter] Isabella Rodriguez (host=<host-id>...) -> '...'` = 这句话来自包老师本人知识库
-- `[CollisionReport] Isabella × Klaus | 议题:... | 碰撞:...` = 两个大师相遇并碰撞，已生成卡片（落盘 `storage/collision_reports.jsonl`）
+- `[OpenMindAdapter] 包季鸣 (host=<host-id>...) -> '...'` = 这句话来自包季鸣本人知识库
+- `[CollisionReport] 包季鸣 × 周卫江 | 议题:... | 碰撞:...` = 两个大师相遇并碰撞，已生成卡片（落盘 `storage/collision_reports.jsonl`）
 
 ## C. 换台机器从零复现
 
 ```bash
-bash integration/setup.sh                       # clone引擎+装adapter/economy/collision/gpt_structure+打补丁+装persona
+bash integration/setup.sh          # clone引擎+装adapter/补丁/persona+生成 utils.py(loader)与 .env
 conda create -y -n aitown python=3.9
 conda run -n aitown pip install "openai==0.28.1" "numpy==1.25.2" selenium \
     "Django==2.2" "django-cors-headers==2.5.3" "dj-database-url==0.5.0" "django-storages==1.9.1"
-cp integration/utils.template.py generative_agents/reverie/backend_server/utils.py
-# 填 utils.py：openai_api_key(或网关key+取消注释gateway行)、openmind_api_key、persona_host_map
+# 填 generative_agents/reverie/backend_server/.env（setup.sh 已从 .env.example 生成）：
+#   GATEWAY_API_KEY、MASTER_API_KEY、HOST_BAO / HOST_ZHOU / HOST_WANG
 conda run -n aitown python integration/preflight.py    # 体检
 # 然后按 B 启动
 ```
 
 ## 已验证的关键事实
 - 大师 API：`POST 8081/v1/chat/{host}/stream`，header `Bearer key`，body `{user_id,conversation_id,text}`，SSE `data:{"type":"answer","data":{"chunk":...}}`
-- ai-gateway：`openai/gpt-3.5-turbo`（对话，实际路由到 claude）、`text-embedding-3-small`（embedding，dim 1536 == ada-002）；davinci/Completion 不可用，已自动改走 chat
+- ai-gateway：chat=`deepseek-v4-flash`（reasoning 模型，须 `extra_body` 关思维链，否则小 max_tokens 输出为空）、embedding=`text-embedding-3-small`（dim 1536）；模型名/key/host 等全在 `.env`
 - python 必须 3.9 + openai 0.28.1（新版接口不兼容）

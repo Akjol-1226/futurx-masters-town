@@ -6,6 +6,32 @@
 
 这是一个**探索性项目**，独立于 OpenMind 主仓库，避免污染。
 
+## 快速开始（本地部署）
+
+需要 macOS/Linux + conda + python 3.9。自备：① 网关（或 OpenAI）key ② 大师 API key + 3 个 host_id。
+
+```bash
+# 1. 复现斯坦福引擎 + 接入层（clone 引擎、装 adapter/补丁/persona、生成 utils.py 与 .env）
+bash integration/setup.sh
+
+# 2. 建环境 + 装依赖
+conda create -y -n aitown python=3.9
+conda run -n aitown pip install "openai==0.28.1" "numpy==1.25.2" selenium \
+    "Django==2.2" "django-cors-headers==2.5.3" "dj-database-url==0.5.0" "django-storages==1.9.1"
+
+# 3. 填配置：编辑 generative_agents/reverie/backend_server/.env
+#    （setup.sh 已从 integration/.env.example 生成，填 GATEWAY_API_KEY、MASTER_API_KEY、HOST_*）
+
+# 4. 体检（应全绿）
+conda run -n aitown python integration/preflight.py
+
+# 5. 启动：两个终端 + 浏览器（详见 RUNBOOK.md）
+bash run_frontend.sh   # 前端 :8001 → 浏览器开 http://localhost:8001/simulator_home
+bash run_backend.sh    # 后端 → fork base_the_ville_masters → 看到镇子后输 run 1
+```
+
+> 只想先看"大师思维碰撞"（零环境）：`python3 integration/demo_two_masters.py`
+
 ## 想要什么
 
 - 把真大师（经济学教授 / 历史学家 / 诗人……）放进小镇，看它们会做什么
