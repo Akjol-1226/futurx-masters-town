@@ -253,7 +253,7 @@ Stanford 原版：每 tick 全量触发所有认知模块，成本极高。
 import requests, uuid
 
 class OpenMindAdapter:
-    def __init__(self, host_id, api_key, base_url="http://60.204.150.137:8081"):
+    def __init__(self, host_id, api_key, base_url="http://<master-host>:<port>"):
         self.host_id = host_id
         self.api_key = api_key
         self.base_url = base_url
@@ -275,7 +275,7 @@ class OpenMindAdapter:
 ```python
 OPENAI_API_KEY = "..."
 OPENMIND_API_KEY = "..."
-OPENMIND_BASE_URL = "http://60.204.150.137:8081"
+OPENMIND_BASE_URL = "http://<master-host>:<port>"
 # 大师映射：persona name → host_id
 PERSONA_HOST_MAP = {
     "Isabella Rodriguez": "your-host-id-here",
@@ -382,4 +382,4 @@ self.openmind_adapter = None  # 默认为 None，走原 OpenAI 路径
 - [Crows12138/generative_agents_local_llm_with_godot（本地 LLM 替换参考）](https://github.com/Crows12138/generative_agents_local_llm_with_godot)
 - [Affordable Generative Agents 论文（降成本方案）](https://arxiv.org/abs/2402.02053)
 - [Lyfe Agents（低成本实时社交互动方案）](https://arxiv.org/abs/2310.02172)
-- OpenMind 大师 chat API：`60.204.150.137:8081/v1/chat/{hostId}/complete`
+- OpenMind 大师 chat API：`<master-host>:<port>/v1/chat/{hostId}/complete`

@@ -93,7 +93,7 @@ PERSONA_HOST_MAP: dict[str, str] = {
     "Klaus Mueller":      "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz",
 }
 
-OPENMIND_BASE_URL = "http://60.204.150.137:8081"
+OPENMIND_BASE_URL = "http://<master-host>:<port>"
 OPENMIND_API_KEY  = "sk-xxxxx"  # 从 utils.py 或环境变量读取
 
 # conversation_id 策略（见 2.4 节）：
@@ -461,7 +461,7 @@ def run_gpt_prompt_action_sector(action_description, persona, maze,
 | 2 | `daily_plan` 和 `hourly_schedule` 都走大师，同一天调用 N 次 hourly_schedule（最多 24 次） | 限制 hourly_schedule 只在大师首次规划时调一次，其余小时用小模型补全 | 是否接受 hourly_schedule 也全量走大师（成本 ×24） |
 | 3 | PERSONA_HOST_MAP 里没有的 persona 走原 OpenAI | fallback 到原 gpt-3.5-turbo | 是否所有 persona 都要映射大师？没有 host 的 persona 走什么 LLM？ |
 | 4 | `insight_and_guidance` 格式解析依赖大师输出格式 | system prompt 里要求大师用"1. 洞察 [证据编号]"格式 | OpenMind 当前的大师是否支持 system-level 输出格式约束？还是只能靠 user text prompt 约束？ |
-| 5 | 大师 API 地址 `60.204.150.137:8081` 是测试地址 | 开发期用测试地址 | MVP0 是否就用这个地址，还是需要先确认生产 host_id 再开工？ |
+| 5 | 大师 API 地址 `<master-host>:<port>` 是测试地址 | 开发期用测试地址 | MVP0 是否就用这个地址，还是需要先确认生产 host_id 再开工？ |
 
 ---
 

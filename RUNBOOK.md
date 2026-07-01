@@ -8,7 +8,7 @@
 python3 integration/demo_two_masters.py
 ```
 两个真大师在咖啡馆场景逐句对话、第三个大师当观察者出碰撞报告卡。已跑通（包老师 × 王小塞）。
-> 需要大师服务 60.204.150.137:8081 在线。曾遇到它临时下线返回空回复——重试或确认服务即可。
+> 需要大师服务 <master-host>:<port> 在线。曾遇到它临时下线返回空回复——重试或确认服务即可。
 
 ## B. 完整 2D 可视小镇（大师自己走动/过日子/自发相遇）
 
@@ -39,7 +39,7 @@ run 300
 
 ### 怎么确认大师在"用脑子"
 后端终端里看：
-- `[OpenMindAdapter] Isabella Rodriguez (host=019cdd6d...) -> '...'` = 这句话来自包老师本人知识库
+- `[OpenMindAdapter] Isabella Rodriguez (host=<host-id>...) -> '...'` = 这句话来自包老师本人知识库
 - `[CollisionReport] Isabella × Klaus | 议题:... | 碰撞:...` = 两个大师相遇并碰撞，已生成卡片（落盘 `storage/collision_reports.jsonl`）
 
 ## C. 换台机器从零复现

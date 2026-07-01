@@ -82,12 +82,12 @@ bash run_backend.sh                                    # 终端2，fork base_the
 
 - 运行环境：conda env `aitown`，python 3.9 + `openai==0.28.1`（新版接口不兼容）。
 - 网关：`https://ai-gateway.futurx.cc/v1`（底层 litellm）。chat=deepseek-v4-flash（thinking off），embedding=text-embedding-3-small（dim 1536 == ada-002）。
-- 大师 API：`POST http://60.204.150.137:8081/v1/chat/{host}/stream`，Bearer 认证，body `{user_id, conversation_id, text}`，SSE 返回。
-- 3 位大师 host_id 见 `utils.py` 的 `persona_host_map`（gitignored）。
+- 大师 API：`POST http://<master-host>:<port>/v1/chat/{host}/stream`，Bearer 认证，body `{user_id, conversation_id, text}`，SSE 返回。
+- **所有配置集中在 `.env`**（网关 key/url/模型名、大师 IP/key/host_id），位于 gitignored 的引擎目录；`utils.py` 是从 `.env` 读取的 loader（无密文，可入库）；`integration/.env.example` 是占位模板（入库）。
 
 ## 待办 / 风险
 
 - [ ] 前端中文名的**浏览器视觉**未亲验（数据层已中文，`run` 时确认名字显示）。
 - [ ] `周卫江` host 与原"子电"注释的出入待核对。
 - [ ] 决策层接大师（含打断重排）、经济系统（MVP-1）、玩家干预（MVP-2）未做。
-- [ ] `utils.py` 含真实 key，已 gitignore，**切勿提交**。
+- [ ] 真实配置在 `backend_server/.env`（gitignored），**切勿提交**；换机复现从 `integration/.env.example` 复制填写。

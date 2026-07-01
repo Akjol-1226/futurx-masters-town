@@ -34,9 +34,9 @@ def persona(name, doing):
     return p
 
 
-A = persona("Isabella Rodriguez", "在咖啡馆喝着咖啡")   # -> AI包老师
-B = persona("Maria Lopez", "在咖啡馆角落记笔记")          # -> AI王小塞
-OBSERVER_HOST = "019cd34c-d8e9-756e-a1ac-b03ba1b4dbeb"    # AI子电 (非参与者，当观察者)
+A = persona("包季鸣", "在咖啡馆喝着咖啡")   # 复旦管院教授
+B = persona("王小塞", "在咖啡馆角落记笔记")
+OBSERVER_HOST = oa.persona_host_map.get("周卫江", "")   # 周卫江当观察者(非参与者)
 
 TURNS = 3  # round-trips (A,B) x3 = 6 utterances
 
@@ -68,10 +68,10 @@ def main():
                 print(f"  ({speaker.scratch.name} 没出话，跳过)")
                 continue
             convo.append([speaker.scratch.name, utt])
-            tag = "包老师" if speaker is A else "王小塞"
+            tag = "包季鸣" if speaker is A else "王小塞"
             print(f"\n【{speaker.scratch.name}／{tag}】\n{utt}")
     print("\n" + "=" * 70)
-    print("观察者(AI子电)生成碰撞报告卡 …\n")
+    print("观察者(周卫江)生成碰撞报告卡 …\n")
     report = tc.generate_collision_report(
         A.scratch.name, B.scratch.name, convo,
         llm_fn=lambda p: oa._call_master(OBSERVER_HOST, p, "town_demo_analyst_20260610"),

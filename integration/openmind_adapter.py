@@ -9,7 +9,7 @@ Mechanical calls (pathfinding, action grounding, emoji/event-triple, embeddings,
 hourly scheduling) stay on OpenAI via gpt_structure.py. See the routing table in
 docs/plans/2026-06-10-aitown-05-mvp0-engine-spec.md.
 
-API contract (verified live 2026-06-10 against 60.204.150.137:8081):
+API contract (verified live 2026-06-10 against <master-host>:<port>):
   POST {base}/v1/chat/{host}/stream
   headers: Authorization: Bearer {key}, Content-Type: application/json
   body:    {"user_id": "...", "conversation_id": "...", "text": "..."}

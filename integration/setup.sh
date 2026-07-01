@@ -29,12 +29,13 @@ cp "$ROOT/integration/gpt_structure.py" "$BACKEND/persona/prompt_template/gpt_st
 cp "$ROOT/integration/spatial_memory.py" "$BACKEND/persona/memory_structures/spatial_memory.py"
 echo "[setup] adapter + economy + collision + gpt_structure + spatial_memory installed"
 
-# 3. utils.py (do NOT clobber a filled-in one) ------------------------------
-if [ ! -f "$BACKEND/utils.py" ]; then
-  cp "$ROOT/integration/utils.template.py" "$BACKEND/utils.py"
-  echo "[setup] utils.py created from template -> FILL IN YOUR KEYS"
+# 3. utils.py loader (no secrets) + .env (real values, gitignored) ----------
+cp "$ROOT/integration/utils.template.py" "$BACKEND/utils.py"   # loader, safe to overwrite
+if [ ! -f "$BACKEND/.env" ]; then
+  cp "$ROOT/integration/.env.example" "$BACKEND/.env"
+  echo "[setup] .env created from example -> FILL IN $BACKEND/.env"
 else
-  echo "[setup] utils.py exists, left untouched"
+  echo "[setup] .env exists, left untouched"
 fi
 
 # 4. patch converse.py (idempotent) -----------------------------------------
